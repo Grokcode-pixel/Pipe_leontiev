@@ -14,7 +14,7 @@
 ## Шаг 2. Арендовать сервер в России (10 минут)
 
 Подойдёт любой VPS: Timeweb Cloud, Selectel, REG.RU, Beget.
-Параметры: **Ubuntu 24.04, 1 CPU, 2 ГБ RAM, 20 ГБ диска**, расположение — Москва или Санкт-Петербург.
+Параметры: **Ubuntu 24.04, 1 CPU, от 512 МБ–1 ГБ RAM, от 10 ГБ диска, публичный IPv4**. На сервере с памятью меньше 2 ГБ скрипт сам выберет облегчённый вариант (база в файле SQLite, без PostgreSQL), расположение — Москва или Санкт-Петербург.
 
 После создания вы получите **IP-адрес** и **пароль root** (обычно в письме или в панели).
 
@@ -62,7 +62,7 @@ cd pipe_leontiev/dobor && bash deploy/setup.sh
 | Логи | `docker compose logs -f app` |
 | Перезапуск | `docker compose restart app` |
 | Обновить код | `git pull && docker compose up -d --build` |
-| Резервная копия базы | `docker compose exec db pg_dump -U dobor dobor > backup.sql` |
+| Резервная копия базы | `docker compose cp app:/data/dobor.db ./backup.db` (облегчённый вариант) или `docker compose exec db pg_dump -U dobor dobor > backup.sql` |
 | Изменить настройки | `nano .env`, затем `docker compose up -d` |
 
 ## Что подключить после беты

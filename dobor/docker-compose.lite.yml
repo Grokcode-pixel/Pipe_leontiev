@@ -1,0 +1,30 @@
+# Облегчённый вариант для бета-теста и дешёвых серверов (512 МБ – 1 ГБ RAM):
+# без отдельного PostgreSQL, база — файл SQLite в томе data.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite+aiosqlite:////data/dobor.db
+      PUBLIC_URL: https://${DOMAIN}
+    volumes:
+      - appdata:/data
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - app
+
+volumes:
+  appdata:
+  caddy_data:

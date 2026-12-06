@@ -25,13 +25,16 @@ if [ ! -f .env ]; then
   cp .env.example .env
   sed -i "s|^PUBLIC_URL=.*|PUBLIC_URL=https://$DOMAIN|; s|^DATABASE_URL=.*||; s|^BOT_TOKEN=.*|BOT_TOKEN=$BOT_TOKEN|" .env
   sed -i "s|^WEBHOOK_SECRET=.*|WEBHOOK_SECRET=$(openssl rand -hex 24)|; s|^TRIAL_DAYS=.*|TRIAL_DAYS=30|" .env
-  {
-    echo "DOMAIN=$DOMAIN"
-    echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
-  } >> .env
+  echo "DOMAIN=$DOMAIN" >> .env
   chmod 600 .env
   echo "== .env создан. Бета-режим: пробный период 30 дней (TRIAL_DAYS)."
 fi
+
+# Мало памяти — облегчённый вариант без PostgreSQL (база в файле SQLite)
+if [ "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" -lt 1900000 ]; then
+  grep -q '^COMPOSE_FILE=' .env || echo "COMPOSE_FILE=docker-compose.lite.yml" >> .env
+fi
+grep -q '^POSTGRES_PASSWORD=' .env || echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> .env
 
 echo "== Собираю и запускаю"
 docker compose up -d --build
