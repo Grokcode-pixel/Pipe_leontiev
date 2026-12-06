@@ -4,6 +4,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# На серверах с 1 ГБ памяти добавляем 2 ГБ swap, чтобы сборка и база не падали от нехватки памяти
+if [ ! -f /swapfile ] && [ "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" -lt 1900000 ]; then
+  echo "== Добавляю swap 2 ГБ"
+  fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
 if ! command -v docker >/dev/null; then
   echo "== Устанавливаю Docker"
   curl -fsSL https://get.docker.com | sh
