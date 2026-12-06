@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Добор</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div id="app">
+    <div class="loader" id="loader"><div class="spinner"></div></div>
+
+    <!-- Онбординг -->
+    <section id="onboarding" class="screen hidden"></section>
+
+    <!-- Основные экраны -->
+    <main id="main" class="hidden">
+      <section id="tab-today" class="tab"></section>
+      <section id="tab-progress" class="tab hidden"></section>
+      <section id="tab-profile" class="tab hidden"></section>
+      <nav class="tabbar">
+        <button data-tab="today" class="active"><span class="ico">🍽</span>Сегодня</button>
+        <button data-tab="progress"><span class="ico">📈</span>Прогресс</button>
+        <button data-tab="profile"><span class="ico">👤</span>Профиль</button>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Нижняя шторка (добавление еды, SOS, оплата, правка) -->
+  <div id="sheet-backdrop" class="backdrop hidden"></div>
+  <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div id="sheet-body"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

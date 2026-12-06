@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dobor
+      POSTGRES_USER: dobor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://dobor:${POSTGRES_PASSWORD:-change-me}@db:5432/dobor
+    depends_on:
+      - db
+    ports:
+      - "127.0.0.1:8000:8000"  # наружу — через nginx/caddy с HTTPS
+
+volumes:
+  pgdata:
