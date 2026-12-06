@@ -51,9 +51,9 @@ async def user_reminders(session: AsyncSession, user: User) -> list[tuple[str, I
         if user.trial_ends_at and await _claim(session, user.tg_id, "trial_end", "once"):
             out.append(
                 (
-                    "Пробные 3 дня закончились. Надеемся, «Добор» помог не забывать про белок и воду 💛\n"
+                    "Пробный период закончился. Надеемся, «Добор» помог не забывать про белок и воду 💛\n"
                     "Чтобы продолжить, выберите тариф — вся история сохранена.",
-                    notify.app_keyboard("Тарифы", "?screen=paywall"),
+                    notify.paywall_keyboard(),
                 )
             )
         return out

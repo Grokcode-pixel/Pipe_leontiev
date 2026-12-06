@@ -48,5 +48,5 @@ async def test_trial_end_message_once(client, onboarded):
         await s.commit()
     await set_hour(42, 16)
     msgs = await reminders()
-    assert len(msgs) == 1 and "Пробные" in msgs[0][0]
+    assert len(msgs) == 1 and "Пробный период" in msgs[0][0]
     assert await reminders() == []

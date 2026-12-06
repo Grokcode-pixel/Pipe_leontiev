@@ -29,13 +29,32 @@ def set_bot(bot: Bot | None) -> None:
     _bot = bot
 
 
-def app_button(text: str = "Открыть Добор", path: str = "") -> InlineKeyboardButton:
+def webapp_enabled() -> bool:
+    """Мини-приложение Telegram открывается только по https. Без него бот работает в режиме «только чат»."""
+    return get_settings().public_url.startswith("https://")
+
+
+def app_button(text: str = "Открыть Добор", path: str = "") -> InlineKeyboardButton | None:
+    if not webapp_enabled():
+        return None
     s = get_settings()
     return InlineKeyboardButton(text=text, web_app=WebAppInfo(url=s.public_url.rstrip("/") + "/" + path.lstrip("/")))
 
 
-def app_keyboard(text: str = "Открыть Добор", path: str = "") -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=[[app_button(text, path)]])
+def app_keyboard(text: str = "Открыть Добор", path: str = "") -> InlineKeyboardMarkup | None:
+    button = app_button(text, path)
+    return InlineKeyboardMarkup(inline_keyboard=[[button]]) if button else None
+
+
+def paywall_keyboard() -> InlineKeyboardMarkup | None:
+    """Кнопка оформления подписки: экран тарифов в мини-приложении или, без него, оплата Stars прямо в чате."""
+    if webapp_enabled():
+        return app_keyboard("Тарифы", "?screen=paywall")
+    if get_settings().stars_enabled:
+        return InlineKeyboardMarkup(
+            inline_keyboard=[[InlineKeyboardButton(text="⭐ Оформить подписку", callback_data="buy_stars")]]
+        )
+    return None
 
 
 async def send_message(tg_id: int, text: str, reply_markup=None) -> bool:

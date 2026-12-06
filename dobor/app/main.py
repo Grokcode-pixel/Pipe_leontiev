@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from aiogram import Dispatcher
+from aiogram.exceptions import TelegramUnauthorizedError
 from aiogram.types import Update
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
@@ -17,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import db, scheduler
 from app.api.routes import router as api_router
-from app.bot import handlers, notify, stars
+from app.bot import handlers, notify, onboarding, stars
 from app.config import get_settings
 from app.payments import yookassa
 
@@ -30,8 +31,37 @@ LEGAL_DIR = ROOT / "legal"
 def build_dispatcher() -> Dispatcher:
     dp = Dispatcher()
     dp.include_router(stars.router)
+    dp.include_router(onboarding.router)
     dp.include_router(handlers.router)
     return dp
+
+
+async def _start_bot(bot, dp: Dispatcher) -> None:
+    """Подключить бота к Telegram. Если сети нет (домашний компьютер, сбой) — пробуем снова каждые 30 секунд."""
+    s = get_settings()
+    while True:
+        try:
+            me = await bot.get_me()
+            await handlers.setup_bot(bot)
+            if s.use_webhook:
+                await bot.set_webhook(
+                    s.public_url.rstrip("/") + "/tg/webhook",
+                    secret_token=s.webhook_secret or None,
+                    allowed_updates=dp.resolve_used_update_types(),
+                )
+            else:
+                await bot.delete_webhook(drop_pending_updates=False)
+            break
+        except TelegramUnauthorizedError:
+            log.error("Telegram не принял токен бота. Проверьте BOT_TOKEN в файле .env (или удалите .env и запустите снова)")
+            return
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Нет связи с Telegram (%s). Повторю через 30 секунд…", exc)
+            await asyncio.sleep(30)
+    mode = "мини-приложение + чат" if notify.webapp_enabled() else "только чат (без мини-приложения)"
+    log.info("Бот запущен: https://t.me/%s — режим: %s", me.username, mode)
+    if not s.use_webhook:
+        await dp.start_polling(bot, handle_signals=False)
 
 
 @asynccontextmanager
@@ -49,19 +79,7 @@ async def lifespan(app: FastAPI):
     app.state.dp = dp
     bot = notify.get_bot()
     if bot is not None:
-        try:
-            await handlers.setup_bot(bot)
-            if s.use_webhook:
-                await bot.set_webhook(
-                    s.public_url.rstrip("/") + "/tg/webhook",
-                    secret_token=s.webhook_secret or None,
-                    allowed_updates=dp.resolve_used_update_types(),
-                )
-            else:
-                await bot.delete_webhook(drop_pending_updates=False)
-                tasks.append(asyncio.create_task(dp.start_polling(bot, handle_signals=False)))
-        except Exception:
-            log.exception("Не удалось запустить бота — проверьте BOT_TOKEN")
+        tasks.append(asyncio.create_task(_start_bot(bot, dp)))
     else:
         log.warning("BOT_TOKEN не задан: бот выключен, работает только API")
     tasks.append(asyncio.create_task(scheduler.loop(stop)))

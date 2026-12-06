@@ -39,6 +39,11 @@ DEV_MODE=true uvicorn app.main:app --port 8000
 pytest -q
 ```
 
+## Запуск на своём компьютере
+
+Без сервера и HTTPS бот работает в режиме «только чат»: [docs/HOME.md](docs/HOME.md) —
+двойной клик по `start.bat` (Windows) или `start.command` (Mac).
+
 ## Боевой запуск
 
 Пошаговая инструкция для бета-теста: [docs/DEPLOY.md](docs/DEPLOY.md) (сервер + `bash deploy/setup.sh`).
