@@ -41,6 +41,8 @@ pytest -q
 
 ## Боевой запуск
 
+Пошаговая инструкция для бета-теста: [docs/DEPLOY.md](docs/DEPLOY.md) (сервер + `bash deploy/setup.sh`).
+
 1. Сервер в РФ (Selectel / Timeweb / Yandex Cloud), домен с HTTPS (nginx или caddy перед портом 8000).
 2. `cp .env.example .env` и заполнить: `PUBLIC_URL`, `BOT_TOKEN` (от @BotFather), `WEBHOOK_SECRET`,
    ключи ЮKassa, при желании — ИИ и SpeechKit. `DEV_MODE=false`!
